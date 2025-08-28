@@ -21,6 +21,71 @@
       "file": "dev/sponge_v1.4/SPONGE/main.cu",
       "description": "将原子的真实坐标转换为unsigned int坐标。",
       "line": 231
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "重置原子的能量、维力、力 == 0。",
+      "line": 236
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "根据控压算法选择是否需要计算Potential/Pressure.",
+      "line": 243
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "计算LJ作用和PME-Direct部分的力、能量、维力。",
+      "line": 257
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "计算溶剂部分：LJ作用和PME-Direct部分的力、能量、维力。",
+      "line": 262
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "计算LJ作用的长程作用校正。",
+      "line": 265
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "考虑PME剔除项作用，通常用于处理1-2、1-3和1-4键连的原子对。",
+      "line": 272
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "考虑PME的倒易空间作用的力、能量、维力。",
+      "line": 275
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "考虑1-4项相互作用的力、能量、维力。",
+      "line": 283
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "计算bond作用的力、能量、维力。",
+      "line": 285
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "计算angle作用的力、能量。",
+      "line": 287
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "计算dihedral作用的力、能量。",
+      "line": 289
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "根据上述需要，计算压强（包含了动能）和势能。",
+      "line": 311
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "开始迭代，进行下一步模拟计算。",
+      "line": 55
     }
   ]
 }
