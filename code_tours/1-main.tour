@@ -84,8 +84,83 @@
     },
     {
       "file": "dev/sponge_v1.4/SPONGE/main.cu",
-      "description": "开始迭代，进行下一步模拟计算。",
+      "description": "开始迭代，进行下一步模拟计算。一步一步地进行。",
       "line": 55
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "处理MC控压。",
+      "line": 323
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "记住最新的结构坐标，用于后续的settle、constraint、shake.",
+      "line": 373
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "NVE系综，只需要Leap-Frog积分器。",
+      "line": 379
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "结构优化，只需要Gradient-Descent优化算法。",
+      "line": 383
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "控温+积分器：Langevin+Leap-Frog",
+      "line": 391
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "Berendsen控温本质是scale速度，结合Leap-Frog积分器。",
+      "line": 397
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "控温+积分器：Andersen+Leap-Frog",
+      "line": 403
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "控温+积分器：Nose-Hoover+Leap-Frog",
+      "line": 416
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "开始处理SETTL、Constraint、SHAKE.",
+      "line": 421
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "处理Berendsen控压。",
+      "line": 424
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "处理Andersen控压。",
+      "line": 444
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "检查能量优化后坐标的Nan.",
+      "line": 464
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "更新近邻列表NeighborList。",
+      "line": 473
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "每一步的信息打印。",
+      "line": 56
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "最后的释放内存操作。",
+      "line": 59
     }
   ]
 }
