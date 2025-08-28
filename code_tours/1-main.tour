@@ -1,0 +1,26 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "1-main",
+  "steps": [
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "CudaSPONGE主程序入口。",
+      "line": 49
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "整个程序的初始化。",
+      "line": 51
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "关键的一步：力的计算。",
+      "line": 54
+    },
+    {
+      "file": "dev/sponge_v1.4/SPONGE/main.cu",
+      "description": "将原子的真实坐标转换为unsigned int坐标。",
+      "line": 231
+    }
+  ]
+}
