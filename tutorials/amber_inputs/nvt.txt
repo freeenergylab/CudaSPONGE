@@ -1,0 +1,30 @@
+nvt-heating
+
+mode = NVT
+step_limit = 10000
+dt = 2e-3
+target_temperature = 298.15
+thermostat = langevin
+langevin_gamma = 2
+
+pbc = 1
+skin = 2.0
+cutoff = 10.0
+PME_print_detail = 1
+constrain_mode = SHAKE
+constrain_mass = 3.3
+
+mdout = nvt_mdout.txt
+mdinfo = nvt_mdinfo.txt
+crd = nvt_mdcrd.dat
+box = nvt_mdbox.txt
+rst = nvt_restart.txt
+frc = nvt_frc.dat
+vel = nvt_vel.dat
+write_information_interval = 1000
+write_mdout_interval = 1000
+write_restart_file_interval = 10000
+
+amber_parm7 = complex.parm7
+amber_rst7 = min_restart.txt
+amber_irest = 1

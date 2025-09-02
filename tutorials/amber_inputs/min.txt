@@ -1,0 +1,27 @@
+minimization
+
+mode = minimization
+step_limit = 10000
+dt = 1e-8
+
+pbc = 1
+skin = 2.0
+cutoff = 10.0
+PME_print_detail = 1
+constrain_mode = SHAKE
+constrain_mass = 3.3
+
+mdout = min_mdout.txt
+mdinfo = min_mdinfo.txt
+crd = min_mdcrd.dat
+box = min_mdbox.txt
+rst = min_restart.txt
+frc = min_frc.dat
+vel = min_vel.dat
+write_information_interval = 1000
+write_mdout_interval = 1000
+write_restart_file_interval = 10000
+
+amber_parm7 = complex.parm7
+amber_rst7 = complex.rst7
+amber_irest = 0

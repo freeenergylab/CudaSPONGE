@@ -1,0 +1,33 @@
+npt-production
+
+mode = NPT
+step_limit = 500000
+dt = 2e-3
+target_temperature = 298.15
+thermostat = langevin
+langevin_gamma = 2
+target_pressure = 1.0
+barostat = monte_carlo_barostat
+monte_carlo_barostat_couple_dimension = XYZ
+
+pbc = 1
+skin = 2.0
+cutoff = 10.0
+PME_print_detail = 1
+constrain_mode = SHAKE
+constrain_mass = 3.3
+
+mdout = prod_mdout.txt
+mdinfo = prod_mdinfo.txt
+crd = prod_mdcrd.dat
+box = prod_mdbox.txt
+rst = prod_restart.txt
+frc = prod_frc.dat
+vel = prod_vel.dat
+write_information_interval = 1000
+write_mdout_interval = 1000
+write_restart_file_interval = 10000
+
+amber_parm7 = complex.parm7
+amber_rst7 = npt_restart.txt
+amber_irest = 1
