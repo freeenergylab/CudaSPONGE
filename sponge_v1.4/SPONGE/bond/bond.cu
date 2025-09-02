@@ -1,4 +1,5 @@
 ﻿#include "bond.cuh"
+#include <sys/stat.h>
 //使用bond的能量定义，对bond_numbers中的每根bond，都计算目前uint_crd,scaler下的能量并存入对应的bond_ene数组中
 static __global__ void Bond_Energy_CUDA(const int bond_numbers, const UNSIGNED_INT_VECTOR *uint_crd, const VECTOR scaler,
     const int *atom_a, const int *atom_b, const float *bond_k, const float *bond_r0, float *bond_ene)
@@ -260,7 +261,30 @@ void BOND::Read_Information_From_AMBERFILE(const char *file_name, CONTROLLER con
     }
     controller.printf("    End reading bond information from AMBER file\n");
     fclose(parm);
-    
+
+    // 检查并创建 output 目录
+    const char* output_dir = "amber-ff-params";
+    struct stat st = {0};
+    if (stat(output_dir, &st) == -1) {
+        mkdir(output_dir, 0755);
+    }
+
+    // 写入指定目录下的 bond.txt
+    const char* bond_txt_path = "amber-ff-params/bond.txt";
+    FILE* bond_fp = fopen(bond_txt_path, "w");
+    if (bond_fp) {
+        // 第一行写原子总数
+        fprintf(bond_fp, "%d\n", this->bond_numbers);
+        // 每一行写一个bond: 原子a 原子b 力常数 平衡键长
+        for (int i = 0; i < this->bond_numbers; i++) {
+            fprintf(bond_fp, "%d %d %f %f\n", this->h_atom_a[i], this->h_atom_b[i], this->h_k[i], this->h_r0[i]);
+        }
+        fclose(bond_fp);
+        controller.printf("    Bond information written to %s\n", bond_txt_path);
+    } else {
+        controller.printf("    Failed to write %s\n", bond_txt_path);
+    }
+
     free(bond_type_k); 
     free(bond_type_r);
 
