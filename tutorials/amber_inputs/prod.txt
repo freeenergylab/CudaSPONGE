@@ -12,8 +12,12 @@ monte_carlo_barostat_couple_dimension = XYZ
 
 pbc = 1
 skin = 2.0
-cutoff = 10.0
-PME_print_detail = 1
+neighbor_list_refresh_interval = -1
+neighbor_list_skin_permit = 0.5
+cutoff = 9.0
+PME_update_interval = 1
+PME_print_detail = 0
+PME_Direct_Tolerance = 1e-5
 constrain_mode = SHAKE
 constrain_mass = 3.3
 
