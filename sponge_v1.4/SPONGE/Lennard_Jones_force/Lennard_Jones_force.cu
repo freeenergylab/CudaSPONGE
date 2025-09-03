@@ -1,4 +1,5 @@
 ﻿#include "Lennard_Jones_force.cuh"
+#include <sys/stat.h>
 
 // 由LJ坐标和转化系数求距离
 __global__ void Copy_LJ_Type_To_New_Crd(const int atom_numbers, UINT_VECTOR_LJ_TYPE *new_crd, const int *LJ_type)
@@ -344,6 +345,48 @@ void LENNARD_JONES_INFORMATION::Initial_From_AMBER_Parm(const char *file_name, C
             }
         }
     }
+
+    // 检查并创建 amber-ff-params 目录
+    const char* lj_output_dir = "amber-ff-params";
+    struct stat st_lj = {0};
+    if (stat(lj_output_dir, &st_lj) == -1) {
+        mkdir(lj_output_dir, 0755);
+    }
+    // 写入 amber-ff-params/LJ.txt
+    const char* lj_txt_path = "amber-ff-params/LJ.txt";
+    FILE* lj_fp = fopen(lj_txt_path, "w");
+    if (lj_fp) {
+        // 第一行：原子总数和atom_type数量
+        fprintf(lj_fp, "%d %d\n\n", atom_numbers, atom_type_numbers);
+
+        // 打印 h_LJ_A 成下三角形式展示
+        for (int i = 0, idx = 0; i < atom_type_numbers; i++) {
+            for (int j = 0; j <= i; j++, idx++) {
+                fprintf(lj_fp, "%.7e ", h_LJ_A[idx]);
+            }
+            fprintf(lj_fp, "\n");
+        }
+        fprintf(lj_fp, "\n");
+
+        // 打印 h_LJ_B 成下三角形式展示
+        for (int i = 0, idx = 0; i < atom_type_numbers; i++) {
+            for (int j = 0; j <= i; j++, idx++) {
+                fprintf(lj_fp, "%.7e ", h_LJ_B[idx]);
+            }
+            fprintf(lj_fp, "\n");
+        }
+        fprintf(lj_fp, "\n");
+
+        // 打印每个原子的LJ type
+        for (int i = 0; i < atom_numbers; i++) {
+            fprintf(lj_fp, "%d\n", h_atom_LJ_type[i]);
+        }
+        fclose(lj_fp);
+        controller.printf("    LJ parameters written to %s\n", lj_txt_path);
+    } else {
+        controller.printf("    Failed to write %s\n", lj_txt_path);
+    }
+
     controller.printf("    End reading LJ information from AMBER file:\n");
     fclose(parm);
     is_initialized = 1;
