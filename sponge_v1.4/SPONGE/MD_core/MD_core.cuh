@@ -108,6 +108,7 @@ struct MD_INFORMATION
 
         float total_mass = 0; //总质量 道尔顿
         VECTOR box_length;//模拟体系的边界大小 angstrom
+        VECTOR box_shape;//模拟体系的盒子形状 degree
         float volume = 0; //体积 angstrom^3
         float Get_Volume(); 
 

@@ -1682,8 +1682,8 @@ void MD_INFORMATION::Read_Rst7(const char* file_name, int irest, CONTROLLER cont
             this->velocity[i].z = 0.0;
         }
     }
-    scanf_ret = fscanf(fin, "%f %f %f", &this->sys.box_length.x, &this->sys.box_length.y, &this->sys.box_length.z);
-    if (scanf_ret != 3)
+    scanf_ret = fscanf(fin, "%f %f %f %f %f %f", &this->sys.box_length.x, &this->sys.box_length.y, &this->sys.box_length.z, &this->sys.box_shape.x, &this->sys.box_shape.y, &this->sys.box_shape.z);
+    if (scanf_ret != 6)
     {
         std::string error_reason = "Reason:\n\tthe format of the amber_rst7 (";
         error_reason += file_name;
@@ -1691,8 +1691,43 @@ void MD_INFORMATION::Read_Rst7(const char* file_name, int irest, CONTROLLER cont
         controller.Throw_SPONGE_Error(spongeErrorBadFileFormat, "MD_INFORMATION::Read_Rst7", error_reason.c_str());
     }
     controller.printf("        system size is %f %f %f\n", this->sys.box_length.x, this->sys.box_length.y, this->sys.box_length.z);
+    controller.printf("        system shape is %f %f %f\n", this->sys.box_shape.x, this->sys.box_shape.y, this->sys.box_shape.z);
     cudaMemcpy(this->crd, this->coordinate, sizeof(VECTOR)*this->atom_numbers, cudaMemcpyHostToDevice);
     cudaMemcpy(this->vel, this->velocity, sizeof(VECTOR)*this->atom_numbers, cudaMemcpyHostToDevice);
+
+    // 检查并创建 amber-ff-params 目录
+    const char* coordinate_output_dir = "amber-ff-params";
+    struct stat st_res = {0};
+    if (stat(coordinate_output_dir, &st_res) == -1) {
+        mkdir(coordinate_output_dir, 0755);
+    }
+    // 写入 amber-ff-params/coordinate.txt
+    const char* coordinate_txt_path = "amber-ff-params/coordinate.txt";
+    FILE* coordinate_fp = fopen(coordinate_txt_path, "w");
+    if (coordinate_fp) {
+        // 第一行：原子总数和已有模拟时间
+        fprintf(coordinate_fp, "%d %.6lf\n", this->atom_numbers, this->sys.start_time);
+        // 每行：每个原子的xyz坐标
+        for (int i = 0; i < this->atom_numbers; i++) {
+            fprintf(coordinate_fp, "%.6f %.6f %.6f\n",
+                this->coordinate[i].x,
+                this->coordinate[i].y,
+                this->coordinate[i].z);
+        }
+        // 最后一行：盒子边长和角度。目前只支持立方盒子。
+        fprintf(coordinate_fp, "%.6f %.6f %.6f %.6f %.6f %.6f\n",
+            this->sys.box_length.x,
+            this->sys.box_length.y,
+            this->sys.box_length.z,
+            this->sys.box_shape.x,
+            this->sys.box_shape.y,
+            this->sys.box_shape.z);
+        fclose(coordinate_fp);
+        controller.printf("    Coordinate information written to %s\n", coordinate_txt_path);
+    } else {
+        controller.printf("    Failed to write %s\n", coordinate_txt_path);
+    }
+
     fclose(fin);
     controller.printf("    End reading AMBER rst7\n\n");
 }
