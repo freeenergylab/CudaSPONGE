@@ -1,5 +1,6 @@
 ﻿#include "MD_core.cuh"
 #include "thrust/sort.h"
+#include <sys/stat.h>
 
 #define BOX_TRAJ_COMMAND "box"
 #define BOX_TRAJ_DEFAULT_FILENAME "mdbox.txt"
@@ -1349,6 +1350,30 @@ void MD_INFORMATION::Read_Charge(CONTROLLER *controller)
                 }
             }
         }
+
+        // 检查并创建 amber-ff-params 目录
+        const char* output_dir = "amber-ff-params";
+        struct stat st = {0};
+        if (stat(output_dir, &st) == -1) {
+            mkdir(output_dir, 0755);
+        }
+
+        // 写入 amber-ff-params/charge.txt
+        const char* charge_txt_path = "amber-ff-params/charge.txt";
+        FILE* charge_fp = fopen(charge_txt_path, "w");
+        if (charge_fp) {
+            // 第一行写原子总数
+            fprintf(charge_fp, "%d\n", atom_numbers);
+            // 每一行写一个原子的电荷
+            for (int i = 0; i < atom_numbers; i++) {
+                fprintf(charge_fp, "%f\n", h_charge[i]);
+            }
+            fclose(charge_fp);
+            controller->printf("    Charge information written to %s\n", charge_txt_path);
+        } else {
+            controller->printf("    Failed to write %s\n", charge_txt_path);
+        }
+
         controller[0].printf("    End reading charge from AMBER parm7\n\n");
         fclose(parm);
     }
