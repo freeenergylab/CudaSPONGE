@@ -1,4 +1,5 @@
 ﻿#include "angle.cuh"
+#include <sys/stat.h>
 
 //the formula is deduced by xyj
 static __global__ void Angle_Energy_CUDA(const int angle_numbers,
@@ -280,6 +281,30 @@ void ANGLE::Read_Information_From_AMBERFILE(const char *file_name, CONTROLLER co
 
     controller.printf("    End reading angle information from AMBER file\n");
     fclose(parm);
+
+    // 检查并创建 amber-ff-params 目录
+    const char* output_dir = "amber-ff-params";
+    struct stat st = {0};
+    if (stat(output_dir, &st) == -1) {
+        mkdir(output_dir, 0755);
+    }
+
+    // 写入 amber-ff-params/angle.txt
+    const char* angle_txt_path = "amber-ff-params/angle.txt";
+    FILE* angle_fp = fopen(angle_txt_path, "w");
+    if (angle_fp) {
+        // 第一行写angle总数
+        fprintf(angle_fp, "%d\n", this->angle_numbers);
+        // 每一行写一个angle: 原子a 原子b 原子c 力常数 平衡角度
+        for (int i = 0; i < this->angle_numbers; i++) {
+            fprintf(angle_fp, "%d %d %d %f %f\n", this->h_atom_a[i], this->h_atom_b[i], this->h_atom_c[i], this->h_angle_k[i], this->h_angle_theta0[i]);
+        }
+        fclose(angle_fp);
+        controller.printf("    Angle information written to %s\n", angle_txt_path);
+    } else {
+        controller.printf("    Failed to write %s\n", angle_txt_path);
+    }
+
     free(h_type);
     free(type_k);
     free(type_theta0);

@@ -273,7 +273,7 @@ void BOND::Read_Information_From_AMBERFILE(const char *file_name, CONTROLLER con
     const char* bond_txt_path = "amber-ff-params/bond.txt";
     FILE* bond_fp = fopen(bond_txt_path, "w");
     if (bond_fp) {
-        // 第一行写原子总数
+        // 第一行写bond总数
         fprintf(bond_fp, "%d\n", this->bond_numbers);
         // 每一行写一个bond: 原子a 原子b 力常数 平衡键长
         for (int i = 0; i < this->bond_numbers; i++) {
