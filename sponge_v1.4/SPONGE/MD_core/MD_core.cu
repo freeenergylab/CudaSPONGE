@@ -558,14 +558,14 @@ void MD_INFORMATION::non_bond_information::Initial(CONTROLLER *controller, MD_IN
         cudaMemcpy(d_excluded_numbers, h_excluded_numbers, sizeof(int)*md_info->atom_numbers, cudaMemcpyHostToDevice);
         cudaMemcpy(d_excluded_list, h_excluded_list, sizeof(int)*excluded_atom_numbers, cudaMemcpyHostToDevice);
 
-        // 检查并创建 amber-params 目录
+        // 检查并创建 amber-ff-params 目录
         const char* exclude_output_dir = "amber-ff-params";
         struct stat st_exclude = {0};
         if (stat(exclude_output_dir, &st_exclude) == -1) {
             mkdir(exclude_output_dir, 0755);
         }
 
-        // 写入 amber-params/exclude.txt
+        // 写入 amber-ff-params/exclude.txt
         const char* exclude_txt_path = "amber-ff-params/exclude.txt";
         FILE* exclude_fp = fopen(exclude_txt_path, "w");
         if (exclude_fp) {
@@ -920,6 +920,30 @@ void MD_INFORMATION::residue_information::Read_AMBER_Parm7(const char *file_name
 
     cudaMemcpy(this->d_res_start, h_res_start, sizeof(int)*this->residue_numbers, cudaMemcpyHostToDevice);
     cudaMemcpy(this->d_res_end, h_res_end, sizeof(int)*this->residue_numbers, cudaMemcpyHostToDevice);
+
+    // 检查并创建 amber-ff-params 目录
+    const char* residue_output_dir = "amber-ff-params";
+    struct stat st_res = {0};
+    if (stat(residue_output_dir, &st_res) == -1) {
+        mkdir(residue_output_dir, 0755);
+    }
+
+    // 写入 amber-ff-params/residue.txt
+    const char* residue_txt_path = "amber-ff-params/residue.txt";
+    FILE* residue_fp = fopen(residue_txt_path, "w");
+    if (residue_fp) {
+        // 第一行：原子总数和总residue数
+        fprintf(residue_fp, "%d %d\n", md_info->atom_numbers, this->residue_numbers);
+        // 后续每行：每个residue的原子总数
+        for (int i = 0; i < this->residue_numbers; i++) {
+            int atom_count = h_res_end[i] - h_res_start[i];
+            fprintf(residue_fp, "%d\n", atom_count);
+        }
+        fclose(residue_fp);
+        controller.printf("    Residue information written to %s\n", residue_txt_path);
+    } else {
+        controller.printf("    Failed to write %s\n", residue_txt_path);
+    }
 
     controller.printf("    End reading residue informataion from AMBER parm7\n\n");
 
