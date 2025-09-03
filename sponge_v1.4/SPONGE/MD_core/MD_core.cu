@@ -557,6 +557,34 @@ void MD_INFORMATION::non_bond_information::Initial(CONTROLLER *controller, MD_IN
         cudaMemcpy(d_excluded_list_start, h_excluded_list_start, sizeof(int)*md_info->atom_numbers, cudaMemcpyHostToDevice);
         cudaMemcpy(d_excluded_numbers, h_excluded_numbers, sizeof(int)*md_info->atom_numbers, cudaMemcpyHostToDevice);
         cudaMemcpy(d_excluded_list, h_excluded_list, sizeof(int)*excluded_atom_numbers, cudaMemcpyHostToDevice);
+
+        // 检查并创建 amber-params 目录
+        const char* exclude_output_dir = "amber-ff-params";
+        struct stat st_exclude = {0};
+        if (stat(exclude_output_dir, &st_exclude) == -1) {
+            mkdir(exclude_output_dir, 0755);
+        }
+
+        // 写入 amber-params/exclude.txt
+        const char* exclude_txt_path = "amber-ff-params/exclude.txt";
+        FILE* exclude_fp = fopen(exclude_txt_path, "w");
+        if (exclude_fp) {
+            // 第一行写原子总数和总exclude数
+            fprintf(exclude_fp, "%d %d\n", md_info->atom_numbers, excluded_atom_numbers);
+            // 每行写每个原子的exclude数和具体list
+            for (int i = 0; i < md_info->atom_numbers; i++) {
+                fprintf(exclude_fp, "%d", h_excluded_numbers[i]);
+                for (int j = 0; j < h_excluded_numbers[i]; j++) {
+                    fprintf(exclude_fp, " %d", h_excluded_list[h_excluded_list_start[i] + j]);
+                }
+                fprintf(exclude_fp, "\n");
+            }
+            fclose(exclude_fp);
+            controller->printf("    Exclude information written to %s\n", exclude_txt_path);
+        } else {
+            controller->printf("    Failed to write %s\n", exclude_txt_path);
+        }
+
         controller->printf("    End reading excluded list from AMBER file\n\n");
         fclose(parm);
     }
