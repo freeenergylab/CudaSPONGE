@@ -1,4 +1,5 @@
 ﻿#include "dihedral.cuh"
+#include <sys/stat.h>
 
 static __global__ void Dihedral_Energy_CUDA(const int dihedral_numbers, const UNSIGNED_INT_VECTOR *uint_crd, const VECTOR scaler,
     const int *atom_a, const int *atom_b, const int *atom_c, const int *atom_d, const int *ipn, const float *pk, const float *gamc, const float *gams, const float *pn, float *ene)
@@ -359,6 +360,37 @@ void DIHEDRAL::Read_Information_From_AMBERFILE(const char *file_name, CONTROLLER
     controller.printf("    End reading dihedral information from AMBER file\n");
     
     fclose(parm);
+
+    // 检查并创建 amber-ff-params 目录
+    const char* output_dir = "amber-ff-params";
+    struct stat st = {0};
+    if (stat(output_dir, &st) == -1) {
+        mkdir(output_dir, 0755);
+    }
+
+    // 写入 amber-ff-params/dihedral.txt
+    const char* dihedral_txt_path = "amber-ff-params/dihedral.txt";
+    FILE* dih_fp = fopen(dihedral_txt_path, "w");
+    if (dih_fp) {
+        // 第一行写dihedral总数
+        fprintf(dih_fp, "%d\n", this->dihedral_numbers);
+        // 每一行写: 原子a 原子b 原子c 原子d 周期值 力常数 相位值
+        for (int i = 0; i < this->dihedral_numbers; i++) {
+            // 相位值可通过反三角函数恢复
+            float phase = 0.0f;
+            if (fabsf(this->h_pk[i]) > 1e-6) {
+                phase = atan2f(this->h_gams[i], this->h_gamc[i]);
+            }
+            fprintf(dih_fp, "%d %d %d %d %d %f %f\n",
+                this->h_atom_a[i], this->h_atom_b[i], this->h_atom_c[i], this->h_atom_d[i],
+                this->h_ipn[i], this->h_pk[i], phase);
+        }
+        fclose(dih_fp);
+        controller.printf("    Dihedral information written to %s\n", dihedral_txt_path);
+    } else {
+        controller.printf("    Failed to write %s\n", dihedral_txt_path);
+    }
+
     free(pn_type_cpu);
     free(phase_type_cpu);
     free(pk_type_cpu);
