@@ -1230,6 +1230,30 @@ void MD_INFORMATION::Read_Mass(CONTROLLER *controller)
                 }
             }
         }
+
+        // 检查并创建 amber-ff-params 目录
+        const char* output_dir = "amber-ff-params";
+        struct stat st = {0};
+        if (stat(output_dir, &st) == -1) {
+            mkdir(output_dir, 0755);
+        }
+
+        // 写入 amber-ff-params/mass.txt
+        const char* mass_txt_path = "amber-ff-params/mass.txt";
+        FILE* mass_fp = fopen(mass_txt_path, "w");
+        if (mass_fp) {
+            // 第一行写原子总数
+            fprintf(mass_fp, "%d\n", atom_numbers);
+            // 每一行写一个原子的质量
+            for (int i = 0; i < atom_numbers; i++) {
+                fprintf(mass_fp, "%f\n", h_mass[i]);
+            }
+            fclose(mass_fp);
+            controller->printf("    Mass information written to %s\n", mass_txt_path);
+        } else {
+            controller->printf("    Failed to write %s\n", mass_txt_path);
+        }
+
         controller[0].printf("    End reading mass from AMBER parm7\n\n");
         fclose(parm);
     }
