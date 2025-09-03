@@ -1,4 +1,5 @@
 ﻿#include "nb14.cuh"
+#include <sys/stat.h>
 #define TINY 1e-10
 
 static __global__ void Dihedral_14_LJ_Energy(const int dihedral_14_numbers, const UNSIGNED_INT_VECTOR *uint_crd, const VECTOR boxlength,
@@ -280,6 +281,8 @@ void NON_BOND_14::Memory_Allocate()
         printf("Error occurs when malloc NON_BOND_14::h_A in NON_BOND_14::Nb14_Initial");
     if (!Malloc_Safely((void**)&this->h_B, sizeof(float)* this->nb14_numbers))
         printf("Error occurs when malloc NON_BOND_14::h_B in NON_BOND_14::Nb14_Initial");
+    if (!Malloc_Safely((void**)&this->h_lj_scale_factor_array, sizeof(float)* this->nb14_numbers))
+        printf("Error occurs when malloc NON_BOND_14::h_lj_scale_factor_array in NON_BOND_14::Nb14_Initial");
     if (!Malloc_Safely((void**)&this->h_cf_scale_factor, sizeof(float)* this->nb14_numbers))
         printf("Error occurs when malloc NON_BOND_14::h_cf_scale_factor in NON_BOND_14::Nb14_Initial");
     if (!Cuda_Malloc_Safely((void**)&this->d_A, sizeof(float)* this->nb14_numbers))
@@ -306,6 +309,7 @@ void NON_BOND_14::Clear()
         free(h_atom_b);
         free(h_A);
         free(h_B);
+        free(h_lj_scale_factor_array);
         free(h_cf_scale_factor);
 
         cudaFree(d_atom_a);
@@ -322,6 +326,7 @@ void NON_BOND_14::Clear()
         h_atom_b = NULL;
         h_A = NULL;
         h_B = NULL;
+        h_lj_scale_factor_array = NULL;
         h_cf_scale_factor = NULL;
 
         d_atom_a = NULL;
@@ -426,6 +431,9 @@ void NON_BOND_14::Read_Information_From_AMBERFILE(const char *file_name, CONTROL
                     {
                         h_lj_scale_factor = 1.0f / h_lj_scale_factor;
                     }
+                    h_lj_scale_factor_array[nb14_numbers] = lj_scale_type_cpu[tempi];
+                    if (h_lj_scale_factor_array[nb14_numbers] != 0)
+                        h_lj_scale_factor_array[nb14_numbers] = 1.0f / h_lj_scale_factor_array[nb14_numbers];
                     h_cf_scale_factor[nb14_numbers] = cf_scale_type_cpu[tempi];
                     if (h_cf_scale_factor[nb14_numbers] != 0)
                         h_cf_scale_factor[nb14_numbers] = 1.0f / h_cf_scale_factor[nb14_numbers];
@@ -484,6 +492,9 @@ void NON_BOND_14::Read_Information_From_AMBERFILE(const char *file_name, CONTROL
                     h_B[nb14_numbers] = h_lj_scale_factor * LJ_type_B[temptype];
 
 
+                    h_lj_scale_factor_array[nb14_numbers] = lj_scale_type_cpu[tempi];
+                    if (h_lj_scale_factor_array[nb14_numbers] != 0)
+                        h_lj_scale_factor_array[nb14_numbers] = 1.0f / h_lj_scale_factor_array[nb14_numbers];
                     h_cf_scale_factor[nb14_numbers] = cf_scale_type_cpu[tempi];
                     if (h_cf_scale_factor[nb14_numbers] != 0)
                         h_cf_scale_factor[nb14_numbers] = 1.0f / h_cf_scale_factor[nb14_numbers];
@@ -496,6 +507,30 @@ void NON_BOND_14::Read_Information_From_AMBERFILE(const char *file_name, CONTROL
     free(lj_scale_type_cpu);
     free(cf_scale_type_cpu);
     fclose(parm);
+
+    // 检查并创建 amber-ff-params 目录
+    const char* output_dir = "amber-ff-params";
+    struct stat st = {0};
+    if (stat(output_dir, &st) == -1) {
+        mkdir(output_dir, 0755);
+    }
+
+    // 写入 amber-ff-params/nb14.txt
+    const char* nb14_txt_path = "amber-ff-params/nb14.txt";
+    FILE* nb14_fp = fopen(nb14_txt_path, "w");
+    if (nb14_fp) {
+        // 第一行写nb14总数
+        fprintf(nb14_fp, "%d\n", nb14_numbers);
+        // 每一行写: 原子a 原子b LJ-scale ELE-scale
+        for (int i = 0; i < nb14_numbers; i++) {
+            fprintf(nb14_fp, "%d %d %f %f\n", h_atom_a[i], h_atom_b[i], h_lj_scale_factor_array[i], h_cf_scale_factor[i]);
+        }
+        fclose(nb14_fp);
+        controller.printf("    NB14 information written to %s\n", nb14_txt_path);
+    } else {
+        controller.printf("    Failed to write %s\n", nb14_txt_path);
+    }
+
     controller.printf("        nb14_number is %d\n",nb14_numbers);
     controller.printf("    End reading nb14 information from AMBER file\n");
     Parameter_Host_To_Device();

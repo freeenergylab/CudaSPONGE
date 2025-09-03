@@ -41,6 +41,8 @@ struct NON_BOND_14
     float *d_A = NULL;
     float *h_B = NULL;
     float *d_B = NULL;
+    float *h_lj_scale_factor_array = NULL;
+    float *d_lj_scale_factor_array = NULL;
     float *h_cf_scale_factor = NULL;
     float *d_cf_scale_factor = NULL;
 
