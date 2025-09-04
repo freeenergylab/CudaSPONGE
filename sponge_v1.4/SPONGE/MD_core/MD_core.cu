@@ -500,7 +500,7 @@ void MD_INFORMATION::non_bond_information::Initial(CONTROLLER *controller, MD_IN
                 {
                     controller->Throw_SPONGE_Error(spongeErrorBadFileFormat, "MD_INFORMATION::non_bond_information::Initial", "The format of amber_parm7 is not right\n");
                 }
-                controller->printf("        excluded list total length is %d\n", excluded_atom_numbers);
+                controller->printf("        excluded list total length in amber_parm7 (larger than the real excluded_atom_numbers) is %d\n", excluded_atom_numbers);
 
                 Cuda_Malloc_Safely((void**)&d_excluded_list, sizeof(int)*excluded_atom_numbers);
                 Malloc_Safely((void**)&h_excluded_list, sizeof(int)*excluded_atom_numbers);
@@ -551,6 +551,11 @@ void MD_INFORMATION::non_bond_information::Initial(CONTROLLER *controller, MD_IN
                     if (h_excluded_numbers[i] > 0)
                         thrust::sort(&h_excluded_list[h_excluded_list_start[i]], &h_excluded_list[h_excluded_list_start[i]] + h_excluded_numbers[i]);
                 }
+                // 这里累加得到真正的 excluded_atom_numbers
+                excluded_atom_numbers = 0;
+                for (int i = 0; i < md_info->atom_numbers; i++)
+                    excluded_atom_numbers += h_excluded_numbers[i];
+                controller->printf("        the real excluded list total length is %d\n", excluded_atom_numbers);
             }
         }
 
