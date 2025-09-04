@@ -362,7 +362,7 @@ void LENNARD_JONES_INFORMATION::Initial_From_AMBER_Parm(const char *file_name, C
         // 打印 h_LJ_A 成下三角形式展示
         for (int i = 0, idx = 0; i < atom_type_numbers; i++) {
             for (int j = 0; j <= i; j++, idx++) {
-                fprintf(lj_fp, "%.7e ", h_LJ_A[idx]);
+                fprintf(lj_fp, "%.7e ", h_LJ_A[idx]/12.0f);
             }
             fprintf(lj_fp, "\n");
         }
@@ -371,7 +371,7 @@ void LENNARD_JONES_INFORMATION::Initial_From_AMBER_Parm(const char *file_name, C
         // 打印 h_LJ_B 成下三角形式展示
         for (int i = 0, idx = 0; i < atom_type_numbers; i++) {
             for (int j = 0; j <= i; j++, idx++) {
-                fprintf(lj_fp, "%.7e ", h_LJ_B[idx]);
+                fprintf(lj_fp, "%.7e ", h_LJ_B[idx]/6.0f);
             }
             fprintf(lj_fp, "\n");
         }
